@@ -1,9 +1,7 @@
 import { getCpuToMemoryOptions } from '@defra/cdp-validation-kit/src/constants/ecs-cpu-to-memory-options-map.js'
-import { environments } from '@defra/cdp-validation-kit/src/constants/environments.js'
+import { prototypeEnvironments } from '@defra/cdp-validation-kit/src/constants/environments.js'
 import { entitySubTypes } from '@defra/cdp-validation-kit/src/constants/entities.js'
 import Boom from '@hapi/boom'
-
-const prototypeEnvironments = [environments.infraDev, environments.dev]
 
 export const validateDeploymentOptions = (request, h) => {
   const { subtype } = request.app.entity
