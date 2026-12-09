@@ -1,4 +1,4 @@
-import { octokit } from '../oktokit/oktokit.js'
+import { octokit } from '../octokit/octokit.js'
 import { config } from '#config/config.js'
 
 /**

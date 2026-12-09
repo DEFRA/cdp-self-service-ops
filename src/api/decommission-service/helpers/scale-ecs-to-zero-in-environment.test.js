@@ -1,4 +1,4 @@
-vi.mock('../../../helpers/oktokit/oktokit.js', () => ({
+vi.mock('../../../helpers/octokit/octokit.js', () => ({
   octokit: vi.fn(),
   graphql: vi.fn()
 }))

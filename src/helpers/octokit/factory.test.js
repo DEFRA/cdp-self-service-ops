@@ -8,7 +8,8 @@ const buildConfig = (baseUrl) => ({
     id: '123',
     privateKey: 'bW9jay1wcml2YXRlLWtleQ==', // base64 encoded 'mock-private-key' string
     installationId: '456'
-  }
+  },
+  authStrategy: 'app'
 })
 
 describe('#octokitFactory', () => {
