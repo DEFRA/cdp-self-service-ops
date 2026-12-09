@@ -1,6 +1,6 @@
 import { triggerRemoveTenantWorkflow } from '../../../helpers/remove/workflows/trigger-remove-tenant-workflow.js'
 
-vi.mock('../../../helpers/oktokit/oktokit.js', () => ({
+vi.mock('../../../helpers/octokit/octokit.js', () => ({
   octokit: vi.fn(),
   graphql: vi.fn(),
   request: vi.fn()

@@ -1,4 +1,4 @@
-import { octokit } from '../oktokit/oktokit.js'
+import { octokit } from '../octokit/octokit.js'
 
 async function getContent(owner, repo, filePath, ref = 'main') {
   const { data } = await octokit.rest.repos.getContent({

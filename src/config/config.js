@@ -279,6 +279,12 @@ const config = convict({
     env: 'SERVICE_INFRA_CREATE_EVENT'
   },
   github: {
+    authStrategy: {
+      doc: 'Which auth strategy to use',
+      format: ['app', 'monolambda'],
+      env: 'GITHUB_AUTH_STRATEGY',
+      default: 'app'
+    },
     app: {
       id: {
         doc: 'GitHub Api authentication App Id',
@@ -298,6 +304,14 @@ const config = convict({
         default: '',
         sensitive: true,
         env: 'GITHUB_API_AUTH_APP_PRIVATE_KEY'
+      }
+    },
+    monoLambda: {
+      githubTokenUrl: {
+        doc: 'URL of monolambda gh token broker api',
+        format: String,
+        default: 'http://localhost:3939/management/github/token',
+        env: 'MONOLAMBDA_GITHUB_TOKEN_URL'
       }
     },
     apiVersion: {

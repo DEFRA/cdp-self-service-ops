@@ -1,5 +1,5 @@
 import { getLatestCommitSha } from './get-latest-commit-sha.js'
-import { graphql } from '../oktokit/oktokit.js'
+import { graphql } from '../octokit/octokit.js'
 
 /**
  *
