@@ -59,16 +59,51 @@ export const startDatabaseImport = {
     switch (target) {
       case 'postgres':
         commands.push(
-          'export PGPASSWORD=$(aws rds generate-db-auth-token --hostname $PGHOST --port $PGPORT --region $REGION --username $PGUSER)'
-        )
-        commands.push(
+          'export PGPASSWORD=$(aws rds generate-db-auth-token --hostname $PGHOST --port $PGPORT --region $REGION --username $PGUSER)',
           // eslint-disable-next-line no-template-curly-in-string
-          'export PGDATABASE="${PGDATABASE:=$(echo "$SERVICE" | tr \'-\' \'_\')}"'
-        )
-        commands.push(
+          'export PGDATABASE="${PGDATABASE:=$(echo "$SERVICE" | tr \'-\' \'_\')}"',
           `/usr/bin/pg_restore -d postgresql://$PGHOST/$PGDATABASE --data-only ${fileName} --single-transaction`
         )
         break
+
+      case 'mongo': {
+        const uploadedFileName = basename(path).toLowerCase()
+
+        let importCommand
+
+        if (uploadedFileName.endsWith('.js')) {
+          importCommand = `mongosh "$MONGO_URI" --file ${fileName}`
+        } else if (uploadedFileName.endsWith('.archive')) {
+          importCommand = `mongorestore --uri="$MONGO_URI" --gzip --archive=${fileName} --stopOnError`
+        } else {
+          return h
+            .response({
+              message: `Unsupported Mongo import file ${uploadedFileName}`
+            })
+            .code(statusCodes.badRequest)
+        }
+
+        commands.push(`set -e
+
+MONGO_URI="mongodb://protected-mongo-01.${environment}.protected.cdp:27017,protected-mongo-02.${environment}.protected.cdp:27017,protected-mongo-03.${environment}.protected.cdp:27017/admin?authSource=\\$external&authMechanism=MONGODB-AWS&tls=true&readPreference=secondaryPreferred&tlsCAFile=./ca.crt"
+
+ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+
+set -- $(aws sts assume-role \
+  --role-arn arn:aws:iam::$ACCOUNT_ID:role/${entity.name} \
+  --role-session-name mongo-import \
+  --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' \
+  --output text)
+
+[ "$#" -eq 3 ]
+
+export AWS_ACCESS_KEY_ID="$1" AWS_SECRET_ACCESS_KEY="$2" AWS_SESSION_TOKEN="$3"
+
+${importCommand}`)
+
+        break
+      }
+
       default:
         return h
           .response({ message: `Unsupported import target ${target}` })
