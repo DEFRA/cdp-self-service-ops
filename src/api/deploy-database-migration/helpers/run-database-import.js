@@ -46,7 +46,7 @@ export async function runDatabaseImport({
 }) {
   const cdpImportId = randomUUID()
 
-  const buildSpec = generateBuildSpec(commands)
+  const buildSpec = generateBuildSpec(commands, target)
 
   const runMessage = {
     cdpMigrationId: cdpImportId,
@@ -85,11 +85,20 @@ export async function runDatabaseImport({
   return cdpImportId
 }
 
-export function generateBuildSpec(commands) {
+export function generateBuildSpec(commands, target) {
   let spec = 'version: 0.2\n\n'
   spec += 'phases:\n'
-  spec += `  build:\n`
-  spec += `    commands:\n`
+
+  if (target === 'mongo') {
+    spec += '  pre_build:\n'
+    spec += '    commands:\n'
+    spec +=
+      '      - aws secretsmanager get-secret-value --secret-id cdp/ssl/private_ca --query SecretString --output text > ./ca.crt\n'
+  }
+
+  spec += '  build:\n'
+  spec += '    commands:\n'
+
   commands.forEach((c) => {
     spec += `      - ${c}\n`
   })

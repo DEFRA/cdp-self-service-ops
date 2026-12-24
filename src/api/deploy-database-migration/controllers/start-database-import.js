@@ -50,12 +50,12 @@ export const startDatabaseImport = {
 
     const bucket = `cdp-${environment}-imports`
 
-    // Split up path
     const serviceFolder = dirname(path) === '.' ? '' : `${dirname(path)}/`
-    const dataFolder = `${bucket}/${service}/${serviceFolder}` // bucket name + path, no prefix
-    const fileName = `./${basename(path)}` // file gets mounted into the base dir
+    const dataFolder = `${bucket}/${service}/${serviceFolder}`
+    const fileName = `./${basename(path)}`
 
     const commands = []
+
     switch (target) {
       case 'postgres':
         commands.push(
@@ -83,23 +83,15 @@ export const startDatabaseImport = {
             .code(statusCodes.badRequest)
         }
 
-        commands.push(`set -e
-
-MONGO_URI="mongodb://protected-mongo-01.${environment}.protected.cdp:27017,protected-mongo-02.${environment}.protected.cdp:27017,protected-mongo-03.${environment}.protected.cdp:27017/admin?authSource=\\$external&authMechanism=MONGODB-AWS&tls=true&readPreference=secondaryPreferred&tlsCAFile=./ca.crt"
-
-ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-
-set -- $(aws sts assume-role \
-  --role-arn arn:aws:iam::$ACCOUNT_ID:role/${entity.name} \
-  --role-session-name mongo-import \
-  --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' \
-  --output text)
-
-[ "$#" -eq 3 ]
-
-export AWS_ACCESS_KEY_ID="$1" AWS_SECRET_ACCESS_KEY="$2" AWS_SESSION_TOKEN="$3"
-
-${importCommand}`)
+        commands.push(
+          'set -e',
+          `MONGO_URI="mongodb://protected-mongo-01.${environment}.protected.cdp:27017,protected-mongo-02.${environment}.protected.cdp:27017,protected-mongo-03.${environment}.protected.cdp:27017/admin?authSource=\\$external&authMechanism=MONGODB-AWS&tls=true&readPreference=secondaryPreferred&tlsCAFile=./ca.crt"`,
+          'ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)',
+          `set -- $(aws sts assume-role --role-arn arn:aws:iam::$ACCOUNT_ID:role/${entity.name} --role-session-name mongo-import --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)`,
+          'test "$#" -eq 3',
+          'export AWS_ACCESS_KEY_ID="$1" AWS_SECRET_ACCESS_KEY="$2" AWS_SESSION_TOKEN="$3"',
+          importCommand
+        )
 
         break
       }
