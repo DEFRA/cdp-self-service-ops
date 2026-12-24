@@ -15,7 +15,7 @@ const recordImportValidation = Joi.object({
   service: repositoryNameValidation,
   path: Joi.string().required(),
   environment: environmentValidation,
-  importTarget: Joi.string().valid('postgres').required(),
+  importTarget: Joi.string().valid('postgres', 'mongo').required(),
   user: userWithIdValidation
 })
 
