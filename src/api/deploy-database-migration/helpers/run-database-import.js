@@ -87,6 +87,7 @@ export async function runDatabaseImport({
 
 export function generateBuildSpec(commands, target) {
   let spec = 'version: 0.2\n\n'
+
   spec += 'phases:\n'
 
   if (target === 'mongo') {
