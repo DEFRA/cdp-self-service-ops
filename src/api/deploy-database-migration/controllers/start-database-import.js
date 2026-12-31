@@ -50,6 +50,7 @@ export const startDatabaseImport = {
 
     const bucket = `cdp-${environment}-imports`
 
+    // Split up path
     const serviceFolder = dirname(path) === '.' ? '' : `${dirname(path)}/`
     const dataFolder = `${bucket}/${service}/${serviceFolder}`
     const fileName = `./${basename(path)}`
@@ -87,9 +88,13 @@ export const startDatabaseImport = {
           'set -e',
           `MONGO_URI="mongodb://protected-mongo-01.${environment}.protected.cdp:27017,protected-mongo-02.${environment}.protected.cdp:27017,protected-mongo-03.${environment}.protected.cdp:27017/admin?authSource=\\$external&authMechanism=MONGODB-AWS&tls=true&readPreference=secondaryPreferred&tlsCAFile=./ca.crt"`,
           'ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)',
-          `set -- $(aws sts assume-role --role-arn arn:aws:iam::$ACCOUNT_ID:role/${entity.name} --role-session-name mongo-import --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)`,
-          'test "$#" -eq 3',
-          'export AWS_ACCESS_KEY_ID="$1" AWS_SECRET_ACCESS_KEY="$2" AWS_SESSION_TOKEN="$3"',
+          `ASSUME_ROLE_CREDENTIALS=$(aws sts assume-role --role-arn "arn:aws:iam::$ACCOUNT_ID:role/${entity.name}" --role-session-name mongo-import --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)`,
+          'AWS_ACCESS_KEY_ID=$(printf "%s\\n" "$ASSUME_ROLE_CREDENTIALS" | cut -f1)',
+          'AWS_SECRET_ACCESS_KEY=$(printf "%s\\n" "$ASSUME_ROLE_CREDENTIALS" | cut -f2)',
+          'AWS_SESSION_TOKEN=$(printf "%s\\n" "$ASSUME_ROLE_CREDENTIALS" | cut -f3)',
+          'test -n "$AWS_ACCESS_KEY_ID" && test -n "$AWS_SECRET_ACCESS_KEY" && test -n "$AWS_SESSION_TOKEN"',
+          'export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN',
+          'unset ASSUME_ROLE_CREDENTIALS',
           importCommand
         )
 

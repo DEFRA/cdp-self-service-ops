@@ -94,7 +94,7 @@ export function generateBuildSpec(commands, target) {
     spec += '  pre_build:\n'
     spec += '    commands:\n'
     spec +=
-      '      - aws secretsmanager get-secret-value --secret-id cdp/ssl/private_ca --query SecretString --output text > ./ca.crt'
+      '      - aws secretsmanager get-secret-value --secret-id cdp/ssl/private_ca --query SecretString --output text > ./ca.crt\n'
   }
 
   spec += '  build:\n'
